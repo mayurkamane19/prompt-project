@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .calculator {
+            background: #2c3e50;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 320px;
+        }
+        
+        .display {
+            width: 100%;
+            height: 80px;
+            font-size: 2rem;
+            text-align: right;
+            padding: 10px;
+            margin-bottom: 15px;
+            background: #34495e;
+            border: none;
+            border-radius: 8px;
+            color: #ecf0f1;
+            box-sizing: border-box;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        button {
+            padding: 15px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .number {
+            background: #95a5a6;
+            color: #2c3e50;
+        }
+        
+        .operator {
+            background: #e67e22;
+            color: white;
+        }
+        
+        .function {
+            background: #3498db;
+            color: white;
+        }
+        
+        .equals {
+            background: #27ae60;
+            color: white;
+            grid-column: span 2;
+        }
+        
+        .clear {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .backspace {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .scientific {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        .scientific button {
+            background: #16a085;
+            color: white;
+        }
+        
+        .history {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #bdc3c7;
+            text-align: right;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <input type="text" class="display" id="display" readonly>
+        <div class="history" id="history"></div>
+        
+        <div class="buttons">
+            <button class="clear" onclick="clearAll()">C</button>
+            <button class="backspace" onclick="backspace()">⌫</button>
+            <button class="function" onclick="appendToDisplay('(')">(</button>
+            <button class="function" onclick="appendToDisplay(')')">)</button>
+            
+            <button class="number" onclick="appendToDisplay('7')">7</button>
+            <button class="number" onclick="appendToDisplay('8')">8</button>
+            <button class="number" onclick="appendToDisplay('9')">9</button>
+            <button class="operator" onclick="appendToDisplay('/')">/</button>
+            
+            <button class="number" onclick="appendToDisplay('4')">4</button>
+            <button class="number" onclick="appendToDisplay('5')">5</button>
+            <button class="number" onclick="appendToDisplay('6')">6</button>
+            <button class="operator" onclick="appendToDisplay('*')">×</button>
+            
+            <button class="number" onclick="appendToDisplay('1')">1</button>
+            <button class="number" onclick="appendToDisplay('2')">2</button>
+            <button class="number" onclick="appendToDisplay('3')">3</button>
+            <button class="operator" onclick="appendToDisplay('-')">-</button>
+            
+            <button class="number" onclick="appendToDisplay('0')">0</button>
+            <button class="number" onclick="appendToDisplay('.')">.</button>
+            <button class="equals" onclick="calculate()">=</button>
+            <button class="operator" onclick="appendToDisplay('+')">+</button>
+        </div>
+        
+        <div class="scientific">
+            <button onclick="scientificFunction('sin')">sin</button>
+            <button onclick="scientificFunction('cos')">cos</button>
+            <button onclick="scientificFunction('tan')">tan</button>
+            <button onclick="scientificFunction('log')">log</button>
+            <button onclick="scientificFunction('sqrt')">√</button>
+            <button onclick="scientificFunction('pow')">x²</button>
+            <button onclick="scientificFunction('inv')">1/x</button>
+            <button onclick="appendToDisplay('Math.PI')">π</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let history = document.getElementById('history');
+        
+        function appendToDisplay(value) {
+            if (display.value === '0' && value !== '.') {
+                display.value = value;
+            } else {
+                display.value += value;
+            }
+        }
+        
+        function clearAll() {
+            display.value = '';
+            history.textContent = '';
+        }
+        
+        function backspace() {
+            display.value = display.value.slice(0, -1);
+            if (display.value === '') {
+                display.value = '0';
+            }
+        }
+        
+        function calculate() {
+            try {
+                let expression = display.value;
+                let originalExpression = expression;
+                
+                // Replace common operators
+                expression = expression.replace(/×/g, '*');
+                expression = expression.replace(/÷/g, '/');
+                
+                // Handle scientific functions
+                expression = expression.replace(/sin\(/g, 'Math.sin(');
+                expression = expression.replace(/cos\(/g, 'Math.cos(');
+                expression = expression.replace(/tan\(/g, 'Math.tan(');
+                expression = expression.replace(/log\(/g, 'Math.log10(');
+                expression = expression.replace(/√\(/g, 'Math.sqrt(');
+                
+                // Handle x²
+                expression = expression.replace(/(\d+)²/g, '$1*$1');
+                
+                let result = eval(expression);
+                
+                // Format result
+                if (Number.isInteger(result)) {
+                    result = result.toString();
+                } else {
+                    result = parseFloat(result.toFixed(10)).toString();
+                }
+                
+                history.textContent = originalExpression + ' =';
+                display.value = result;
+                
+            } catch (error) {
+                alert('Error: Invalid expression');
+                display.value = '0';
+            }
+        }
+        
+        function scientificFunction(func) {
+            try {
+                let value = parseFloat(display.value);
+                let result;
+                
+                switch(func) {
+                    case 'sin':
+                        result = Math.sin(value * Math.PI / 180);
+                        display.value = result.toString();
+                        break;
+                    case 'cos':
+                        result = Math.cos(value * Math.PI / 180);
+                        display.value = result.toString();
+                        break;
+                    case 'tan':
+                        result = Math.tan(value * Math.PI / 180);
+                        display.value = result.toString();
+                        break;
+                    case 'log':
+                        if (value <= 0) throw new Error('Logarithm of non-positive number');
+                        result = Math.log10(value);
+                        display.value = result.toString();
+                        break;
+                    case 'sqrt':
+                        if (value < 0) throw new Error('Square root of negative number');
+                        result = Math.sqrt(value);
+                        display.value = result.toString();
+                        break;
+                    case 'pow':
+                        result = value * value;
+                        display.value = result.toString();
+                        break;
+                    case 'inv':
+                        if (value === 0) throw new Error('Cannot divide by zero');
+                        result = 1 / value;
+                        display.value = result.toString();
+                        break;
+                }
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9' || key === '.') {
+                appendToDisplay(key);
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                appendToDisplay(key);
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearAll();
+            } else if (key === 'Backspace') {
+                backspace();
+            } else if (key === '(' || key === ')') {
+                appendToDisplay(key);
+            }
+        });
+    </script>
+</body>
+</html>
